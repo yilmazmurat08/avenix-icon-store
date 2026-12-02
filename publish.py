@@ -20,7 +20,8 @@ def pack_zip(src, dest):
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
         for n in names:
             p = os.path.join(src, n)
-            if os.path.isfile(p):
+            # store.json only carries store text (description, tags, palette): it is not part of the pack.
+            if os.path.isfile(p) and n != "store.json":
                 # Fixed timestamps keep the checksum the same for unchanged packs.
                 info = zipfile.ZipInfo(n, date_time=(2026, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
@@ -56,6 +57,12 @@ def main(out, dirs):
             "url": zname, "sha256": sha256(os.path.join(out, zname)), "cover": cname, "minAppVersion": m.get("minAppVersion", 0),
             "description": m.get("description", ""), "palette": m.get("palette", []), "addedAt": m.get("addedAt", ""),
         }
+        extra = os.path.join(d, "store.json")
+        if os.path.isfile(extra):
+            # Store text added later without changing the pack (same zip, same checksum, no update shown).
+            for k, v in json.load(open(extra)).items():
+                if k in ("description", "tags", "palette", "addedAt"):
+                    by_id[pid][k] = v
         print(f"{pid} v{ver}: {by_id[pid]['sizeBytes']} bytes")
     from datetime import datetime, timezone
     catalog = {"schema": 1, "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "packs": sorted(by_id.values(), key=lambda p: p["id"])}

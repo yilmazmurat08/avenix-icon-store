@@ -54,6 +54,7 @@ def main(out, dirs):
             "id": pid, "name": m["name"], "collection": m.get("collection", "premium"), "tags": m.get("tags", []),
             "version": ver, "iconCount": m["iconCount"], "sizeBytes": os.path.getsize(os.path.join(out, zname)),
             "url": zname, "sha256": sha256(os.path.join(out, zname)), "cover": cname, "minAppVersion": m.get("minAppVersion", 0),
+            "description": m.get("description", ""), "palette": m.get("palette", []),
         }
         print(f"{pid} v{ver}: {by_id[pid]['sizeBytes']} bytes")
     from datetime import datetime, timezone
